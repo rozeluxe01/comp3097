@@ -1,0 +1,76 @@
+import SwiftUI
+
+struct ContentView: View {
+    // 1. Storage for our input values
+    @State private var width: Double = 0
+    @State private var height: Double = 0
+    @State private var showModal = false
+    
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 20) {
+                
+                // 2. Input Section
+                VStack(alignment: .leading) {
+                    Text("Enter Dimensions").font(.headline)
+                    
+                    TextField("Width", value: $width, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .keyboardType(.decimalPad) // Shows number pad on iPhone
+                    
+                    TextField("Height", value: $height, format: .number)
+                        .textFieldStyle(.roundedBorder)
+                        .keyboardType(.decimalPad)
+                }
+                .padding()
+
+                // 3. Navigation style (Slides to a new screen)
+                NavigationLink("Show Area in New Screen") {
+                    SecondView(result: width * height)
+                }
+                .buttonStyle(.bordered)
+
+                // 4. Modal style (Slides up from bottom)
+                Button("Show Area in Modal") {
+                    showModal = true
+                }
+                .buttonStyle(.borderedProminent)
+                .sheet(isPresented: $showModal) {
+                    ResultModal(area: width * height)
+                }
+                
+                Spacer()
+            }
+            .padding()
+            .navigationTitle("Area Calc")
+        }
+    }
+}
+
+// THE SECOND SCREEN (Navigation)
+struct SecondView: View {
+    let result: Double
+    var body: some View {
+        Text("The Area is \(result, specifier: "%.2f")")
+            .font(.largeTitle)
+    }
+}
+
+// THE MODAL SCREEN
+struct ResultModal: View {
+    let area: Double
+    @Environment(\.dismiss) var dismiss
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Modal Result")
+                .font(.caption)
+            Text("\(area, specifier: "%.2f")")
+                .font(.system(size: 60, weight: .bold))
+            
+            Button("Done") { dismiss() }
+        }
+        // This makes the modal only take up half the screen
+        .presentationDetents([.medium]) 
+    }
+}
